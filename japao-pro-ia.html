@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Japão Pro</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #f7fafc;
+        }
+        .sidebar {
+            width: 280px;
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            position: relative;
+        }
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .lesson-container {
+            padding: 1.5rem;
+            flex-grow: 1;
+            overflow-y: auto;
+            line-height: 1.6;
+            color: #4a5568;
+        }
+        .ai-chat-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        #conversation {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .user-message {
+            background-color: #3b82f6; /* bg-blue-500 */
+            color: white;
+            padding: 0.75rem;
+            border-radius: 1.25rem; /* rounded-2xl */
+            max-width: 80%;
+            margin-left: auto;
+            margin-bottom: 0.5rem;
+        }
+        .ai-message {
+            background-color: #e5e7eb; /* bg-gray-200 */
+            color: #1f2937; /* text-gray-800 */
+            padding: 0.75rem;
+            border-radius: 1.25rem; /* rounded-2xl */
+            max-width: 80%;
+            margin-right: auto;
+            margin-bottom: 0.5rem;
+        }
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            .main-content {
+                height: calc(100vh - 200px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="appScreen" class="container">
+        <div class="sidebar" style="display: none;">
+            <h2 class="text-2xl font-bold mb-4">Japão Pro</h2>
+            
+            <button id="backToMenuBtn" class="bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-4 rounded-xl transition-colors w-full text-left mb-2" style="display: none;">
+                ← Voltar para o Menu
+            </button>
+
+            <div id="mainMenuButtons" class="flex flex-col space-y-2">
+                <button onclick="showModule('particulas')" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-xl transition-colors w-full text-left">
+                    Partículas
+                </button>
+                <button onclick="showModule('frases_uteis')" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-xl transition-colors w-full text-left">
+                    Frases Úteis
+                </button>
+                <button onclick="showModule('treinamento_auditivo')" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-xl transition-colors w-full text-left">
+                    Treinamento Auditivo
+                </button>
+                <button onclick="showModule('cartas_memorizacao')" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-xl transition-colors w-full text-left">
+                    Cartas de Memorização
+                </button>
+                <button onclick="showModule('pratica_ai')" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-xl transition-colors w-full text-left">
+                    Prática com IA
+                </button>
+            </div>
+            
+            <div class="flex-grow"></div>
+            
+            <button id="logoutBtn" class="bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-xl transition-colors w-full text-left mt-4" style="display: none;">
+                Sair
+            </button>
+        </div>
+
+        <div class="main-content">
+            <div id="authScreen" class="flex-grow flex flex-col items-center justify-center p-6" style="display: none;">
+                <div id="register-page" class="bg-white p-8 rounded-xl shadow-lg w-full max-w-sm" style="display: none;">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-4">Registrar</h1>
+                    <input type="text" id="register-username" placeholder="Nome de Usuário" class="w-full p-3 mb-2 rounded-lg border border-gray-300">
+                    <input type="password" id="register-password" placeholder="Senha" class="w-full p-3 mb-4 rounded-lg border border-gray-300">
+                    <button id="registerBtn" class="w-full bg-blue-600 text-white p-3 rounded-lg font-bold hover:bg-blue-700 transition-colors">Registrar</button>
+                    <p id="registerFeedback" class="text-red-500 text-sm mt-2" style="display: none;">Erro de registro.</p>
+                    <a href="#" id="showLoginLink" class="block mt-4 text-blue-600 hover:text-blue-800 transition-colors">Já tem uma conta? Entrar</a>
+                </div>
+                
+                <div id="login-page" class="bg-white p-8 rounded-xl shadow-lg w-full max-w-sm" style="display: none;">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-4">Entrar</h1>
+                    <input type="text" id="username-input" placeholder="Nome de Usuário" class="w-full p-3 mb-2 rounded-lg border border-gray-300">
+                    <input type="password" id="password-input" placeholder="Senha" class="w-full p-3 mb-4 rounded-lg border border-gray-300">
+                    <button id="loginBtn" class="w-full bg-blue-600 text-white p-3 rounded-lg font-bold hover:bg-blue-700 transition-colors">Entrar</button>
+                    <p id="loginFeedback" class="text-red-500 text-sm mt-2" style="display: none;">Usuário ou senha incorretos.</p>
+                    <a href="#" id="showRegisterLink" class="block mt-4 text-blue-600 hover:text-blue-800 transition-colors">Não tem uma conta? Registrar</a>
+                </div>
+            </div>
+
+            <div id="lessonScreen" class="flex-grow" style="display: none;">
+                <div class="p-5 border-b border-gray-200 bg-gray-50 text-center">
+                    <h1 id="lessonTitle" class="text-xl font-bold text-gray-800">Selecione uma lição</h1>
+                </div>
+
+                <div id="lessonContent" class="lesson-container">
+                    <p class="text-gray-600 text-center">Use o menu ao lado para escolher um módulo e começar a aprender!</p>
+                </div>
+                
+                <div id="aiChatArea" class="p-4 border-t border-gray-200 bg-gray-50 flex items-center" style="display: none;">
+                    <input type="text" id="userInput" placeholder="Digite sua mensagem..." class="flex-1 p-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                    <button id="sendButton" class="ml-2 bg-blue-600 text-white p-3 rounded-full hover:bg-blue-700 transition-colors shadow-lg disabled:bg-blue-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+                            <path d="M3.478 2.405a.75.75 0 0 0-.926.94l2.432 7.917H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.918a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.405Z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="loadingIndicator" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white p-4 rounded-full" style="display: none;">
+        <div class="flex items-center space-x-2">
+            <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>Pensando...</span>
+        </div>
+    </div>
+    
+    <script>
+        const authScreen = document.getElementById('authScreen');
+        const registerPage = document.getElementById('register-page');
+        const loginPage = document.getElementById('login-page');
+        const lessonScreen = document.getElementById('lessonScreen');
+        const sidebar = document.querySelector('.sidebar');
+
+        const registerUsername = document.getElementById('register-username');
+        const registerPassword = document.getElementById('register-password');
+        const registerBtn = document.getElementById('registerBtn');
+        const showLoginLink = document.getElementById('showLoginLink');
+        const registerFeedback = document.getElementById('registerFeedback');
+
+        const usernameInput = document.getElementById('username-input');
+        const passwordInput = document.getElementById('password-input');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginFeedback = document.getElementById('loginFeedback');
+        const showRegisterLink = document.getElementById('showRegisterLink');
+
+        const lessonTitleEl = document.getElementById('lessonTitle');
+        const lessonContentEl = document.getElementById('lessonContent');
+        const aiChatAreaEl = document.getElementById('aiChatArea');
+        const userInputEl = document.getElementById('userInput');
+        const sendButtonEl = document.getElementById('sendButton');
+        const loadingIndicatorEl = document.getElementById('loadingIndicator');
+        const mainMenuButtonsEl = document.getElementById('mainMenuButtons');
+        const backToMenuBtn = document.getElementById('backToMenuBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        const serverUrl = 'http://localhost:3000';
+        let isLoggedIn = false;
+
+        // --- Módulos de Ensino (Conteúdo) ---
+        const modules = {
+            'particulas': {
+                title: 'Partículas Essenciais',
+                content: `
+                    <div class="space-y-6 text-gray-700">
+                        <p>As partículas são pequenas palavras que vêm depois de substantivos e verbos para indicar sua função na frase. Elas são essenciais!</p>
+                        
+                        <div class="p-4 bg-gray-100 rounded-lg">
+                            <h4 class="text-lg font-bold">は (wa) - Partícula de Tópico</h4>
+                            <p>Marca o tópico principal da frase. O tópico é aquilo sobre o que a frase é.</p>
+                            <p class="mt-2 font-mono bg-white p-2 rounded-lg">私は学生です。 (Watashi wa gakusei desu.) - Eu sou estudante.</p>
+                        </div>
+                        
+                        <div class="p-4 bg-gray-100 rounded-lg">
+                            <h4 class="text-lg font-bold">を (o) - Partícula de Objeto Direto</h4>
+                            <p>Indica o objeto direto do verbo, ou seja, a coisa que o verbo está "afetando".</p>
+                            <p class="mt-2 font-mono bg-white p-2 rounded-lg">ご飯を食べます。 (Gohan o tabemasu.) - Eu como arroz.</p>
+                        </div>
+
+                        <div class="p-4 bg-gray-100 rounded-lg">
+                            <h4 class="text-lg font-bold">が (ga) - Partícula de Sujeito</h4>
+                            <p>Marca o sujeito da frase, especialmente quando é uma informação nova, ou para ênfase.</p>
+                            <p class="mt-2 font-mono bg-white p-2 rounded-lg">猫がいます。 (Neko ga imasu.) - Há um gato.</p>
+                        </div>
+                    </div>
+                `
+            },
+            'frases_uteis': {
+                title: 'Frases Úteis',
+                content: `
+                    <div class="space-y-6 text-gray-700">
+                        <p class="text-gray-600 text-center">Clique no ícone de áudio para ouvir a pronúncia das frases!</p>
+
+                        <div class="p-4 bg-gray-100 rounded-lg flex items-center justify-between">
+                            <div>
+                                <h4 class="text-lg font-bold">Olá!</h4>
+                                <p>こんにちは (Konnichiwa)</p>
+                            </div>
+                            <button onclick="playAudio('ola.mp3')" class="bg-blue-200 text-blue-600 rounded-full p-2 hover:bg-blue-300 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.626a5.727 5.727 0 0 0-2.316-2.316A5.727 5.727 0 0 0 12 2.188a5.728 5.728 0 0 0-4.832 2.012 5.725 5.725 0 0 0-1.226 5.867 5.73 5.73 0 0 0 2.224 3.737 5.73 5.73 0 0 0 4.83 2.016 5.728 5.728 0 0 0 4.833-2.016 5.727 5.727 0 0 0 1.226-5.867A5.725 5.725 0 0 0 19.114 5.626Z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9.75a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="p-4 bg-gray-100 rounded-lg flex items-center justify-between">
+                            <div>
+                                <h4 class="text-lg font-bold">Obrigado!</h4>
+                                <p>ありがとうございます (Arigatou gozaimasu)</p>
+                            </div>
+                            <button onclick="playAudio('obrigado.mp3')" class="bg-blue-200 text-blue-600 rounded-full p-2 hover:bg-blue-300 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.626a5.727 5.727 0 0 0-2.316-2.316A5.727 5.727 0 0 0 12 2.188a5.728 5.728 0 0 0-4.832 2.012 5.725 5.725 0 0 0-1.226 5.867 5.73 5.73 0 0 0 2.224 3.737 5.73 5.73 0 0 0 4.83 2.016 5.728 5.728 0 0 0 4.833-2.016 5.727 5.727 0 0 0 1.226-5.867A5.725 5.725 0 0 0 19.114 5.626Z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9.75a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `
+            },
+            'treinamento_auditivo': {
+                title: 'Treinamento Auditivo',
+                content: `
+                    <div class="space-y-6 text-gray-700">
+                        <p class="text-gray-600">Clique no botão de play para ouvir a frase e tente transcrevê-la ou entendê-la.</p>
+                        
+                        <div class="p-4 bg-gray-100 rounded-lg flex items-center justify-between">
+                            <div>
+                                <h4 class="text-lg font-bold">Exemplo 1</h4>
+                                <p>Ouça a saudação básica.</p>
+                            </div>
+                            <button onclick="playAudio('exemplo1.mp3')" class="bg-green-200 text-green-600 rounded-full p-2 hover:bg-green-300 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+                                    <path fill-rule="evenodd" d="M4.5 5.653c0-1.464 1.583-2.585 2.868-1.843l10.232 5.584a2.25 2.25 0 0 1 0 3.96l-10.232 5.584C6.083 21.088 4.5 19.967 4.5 18.503V5.653Z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="p-4 bg-gray-100 rounded-lg flex items-center justify-between">
+                            <div>
+                                <h4 class="text-lg font-bold">Exemplo 2</h4>
+                                <p>Ouça a frase de agradecimento.</p>
+                            </div>
+                            <button onclick="playAudio('exemplo2.mp3')" class="bg-green-200 text-green-600 rounded-full p-2 hover:bg-green-300 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+                                    <path fill-rule="evenodd" d="M4.5 5.653c0-1.464 1.583-2.585 2.868-1.843l10.232 5.584a2.25 2.25 0 0 1 0 3.96l-10.232 5.584C6.083 21.088 4.5 19.967 4.5 18.503V5.653Z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="p-4 bg-gray-100 rounded-lg flex items-center justify-between">
+                            <div>
+                                <h4 class="text-lg font-bold">Exemplo 3</h4>
+                                <p>Ouça uma saudação noturna.</p>
+                            </div>
+                            <button onclick="playAudio('exemplo3.mp3')" class="bg-green-200 text-green-600 rounded-full p-2 hover:bg-green-300 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+                                    <path fill-rule="evenodd" d="M4.5 5.653c0-1.464 1.583-2.585 2.868-1.843l10.232 5.584a2.25 2.25 0 0 1 0 3.96l-10.232 5.584C6.083 21.088 4.5 19.967 4.5 18.503V5.653Z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `
+            },
+            'cartas_memorizacao': {
+                title: 'Cartas de Memorização (Flashcards)',
+                content: `
+                    <div class="p-8 bg-white rounded-xl shadow-lg text-center">
+                        <h3 class="text-xl font-bold mb-4">Em Breve</h3>
+                        <p class="text-gray-600">A funcionalidade de flashcards será adicionada em breve! Fique ligado.</p>
+                    </div>
+                `
+            },
+            'pratica_ai': {
+                title: 'Prática de Conversação com IA',
+                content: `
+                    <p class="text-gray-600 text-center">Converse com nosso tutor de IA para praticar japonês. Digite sua mensagem abaixo!</p>
+                `
+            }
+        };
+
+        // --- Funções de Lógica ---
+        function setScreenDisplay(element, displayValue) {
+            element.style.display = displayValue;
+        }
+
+        function showLoginPage() {
+            setScreenDisplay(authScreen, 'flex');
+            setScreenDisplay(lessonScreen, 'none');
+            setScreenDisplay(registerPage, 'none');
+            setScreenDisplay(loginPage, 'block');
+            setScreenDisplay(sidebar, 'none');
+        }
+
+        function showRegisterPage() {
+            setScreenDisplay(authScreen, 'flex');
+            setScreenDisplay(lessonScreen, 'none');
+            setScreenDisplay(registerPage, 'block');
+            setScreenDisplay(loginPage, 'none');
+            setScreenDisplay(sidebar, 'none');
+        }
+
+        function showLessonScreen() {
+            setScreenDisplay(authScreen, 'none');
+            setScreenDisplay(lessonScreen, 'flex');
+            setScreenDisplay(sidebar, 'flex');
+            setScreenDisplay(logoutBtn, 'block');
+            setScreenDisplay(backToMenuBtn, 'none');
+            setScreenDisplay(mainMenuButtonsEl, 'flex');
+
+            lessonTitleEl.textContent = 'Selecione uma lição';
+            lessonContentEl.innerHTML = `
+                <p class="text-gray-600 text-center">Use o menu ao lado para escolher um módulo e começar a aprender!</p>
+            `;
+            setScreenDisplay(aiChatAreaEl, 'none');
+        }
+
+        function checkLoginStatus() {
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                isLoggedIn = true;
+                showLessonScreen();
+            } else {
+                isLoggedIn = false;
+                showLoginPage();
+            }
+        }
+
+        // --- Lógica de Módulos e Chat ---
+        function showModule(moduleName) {
+            if (moduleName === 'pratica_ai' && !isLoggedIn) {
+                alert('Você precisa estar logado para acessar a prática com IA.');
+                showLoginPage();
+                return;
+            }
+            
+            lessonTitleEl.textContent = modules[moduleName].title;
+            lessonContentEl.innerHTML = modules[moduleName].content;
+            
+            setScreenDisplay(mainMenuButtonsEl, 'none');
+            setScreenDisplay(backToMenuBtn, 'block');
+            
+            if (moduleName === 'pratica_ai') {
+                setScreenDisplay(aiChatAreaEl, 'flex');
+                const conversationDiv = document.createElement('div');
+                conversationDiv.id = 'conversation';
+                conversationDiv.className = 'flex-1 overflow-y-auto space-y-4';
+                lessonContentEl.appendChild(conversationDiv);
+                addMessage("Olá! Estou aqui para praticar japonês com você. Vamos começar?", false);
+            } else {
+                setScreenDisplay(aiChatAreaEl, 'none');
+            }
+        }
+
+        function addMessage(text, isUser = false) {
+            const conversationDiv = document.getElementById('conversation');
+            if (!conversationDiv) return;
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = isUser ? 'user-message' : 'ai-message';
+            messageDiv.innerHTML = `<p class="text-sm">${text}</p>`;
+            conversationDiv.appendChild(messageDiv);
+            conversationDiv.scrollTop = conversationDiv.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const prompt = userInputEl.value.trim();
+            if (prompt === '') return;
+
+            addMessage(prompt, true);
+            userInputEl.value = '';
+            setScreenDisplay(loadingIndicatorEl, 'flex');
+
+            const systemPrompt = "Você é um tutor de japonês. Responda apenas perguntas relacionadas ao idioma japonês e sua cultura. Se o usuário perguntar sobre outro assunto, diga que você só pode ajudar com japonês.";
+            const fullPrompt = systemPrompt + "\n\n" + prompt;
+
+            try {
+                const response = await fetch(`${serverUrl}/ask-ai`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: fullPrompt }),
+                });
+                const data = await response.json();
+                setScreenDisplay(loadingIndicatorEl, 'none');
+                if (data.text) {
+                    addMessage(data.text, false);
+                } else {
+                    addMessage('Ocorreu um erro ao gerar a resposta. Tente novamente.', false);
+                }
+            } catch (error) {
+                setScreenDisplay(loadingIndicatorEl, 'none');
+                addMessage('Desculpe, não consigo me conectar com a IA no momento.', false);
+            }
+        }
+
+        function playAudio(audioFileName) {
+            const audio = new Audio(`./audio/${audioFileName}`);
+            audio.play().catch(e => console.error('Erro ao tocar o áudio:', e));
+        }
+
+        // --- Eventos e Inicialização ---
+        registerBtn.addEventListener('click', async () => {
+            const username = registerUsername.value;
+            const password = registerPassword.value;
+            if (!username || !password) {
+                setScreenDisplay(registerFeedback, 'block');
+                registerFeedback.textContent = 'Preencha todos os campos.';
+                return;
+            }
+            try {
+                const response = await fetch(`${serverUrl}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password }),
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    alert('Usuário registrado com sucesso! Faça login para continuar.');
+                    showLoginPage();
+                } else {
+                    setScreenDisplay(registerFeedback, 'block');
+                    registerFeedback.textContent = data.error;
+                }
+            } catch (error) {
+                setScreenDisplay(registerFeedback, 'block');
+                registerFeedback.textContent = 'Erro de conexão com o servidor.';
+            }
+        });
+
+        loginBtn.addEventListener('click', async () => {
+            const username = usernameInput.value;
+            const password = passwordInput.value;
+            if (!username || !password) {
+                setScreenDisplay(loginFeedback, 'block');
+                loginFeedback.textContent = 'Preencha todos os campos.';
+                return;
+            }
+            try {
+                const response = await fetch(`${serverUrl}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password }),
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    localStorage.setItem('isLoggedIn', 'true');
+                    isLoggedIn = true;
+                    showLessonScreen();
+                } else {
+                    setScreenDisplay(loginFeedback, 'block');
+                    loginFeedback.textContent = data.error;
+                }
+            } catch (error) {
+                setScreenDisplay(loginFeedback, 'block');
+                loginFeedback.textContent = 'Erro de conexão com o servidor.';
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('isLoggedIn');
+            isLoggedIn = false;
+            showLoginPage();
+        });
+
+        sendButtonEl.addEventListener('click', sendMessage);
+        userInputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        showLoginLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showLoginPage();
+        });
+
+        showRegisterLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showRegisterPage();
+        });
+
+        backToMenuBtn.addEventListener('click', () => {
+            showLessonScreen();
+        });
+
+        window.showModule = showModule;
+        window.playAudio = playAudio;
+
+        // Inicia o aplicativo verificando o login
+        checkLoginStatus();
+    </script>
+</body>
+</html>
